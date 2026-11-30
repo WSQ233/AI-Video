@@ -33,70 +33,106 @@ WIDTH = 960
 HEIGHT = 544
 
 
-# 角色视觉锚点字典（均已在 5TB Google Drive 项目目录就绪）
+# 角色清宫定妆视觉锚点字典（由已验证干净的 H3 清宫分镜自动提取单人近景/中远景，彻底杜绝现代西装/领带串戏）
+QING_ANCHOR_SPECS: list[tuple[str, str, str, str]] = [
+    ("characters/trump/ref_trump_qing_front.png", "h3_411_22_trump_s33b", "2.10", "crop=544:544:140:0"),
+    ("characters/trump/ref_trump_qing_half.png", "h3_411_01_trump_s07a", "1.40", "crop=544:544:110:0"),
+    ("characters/trump/ref_trump_qing_wide.png", "h3_411_35_trump_s42b", "2.20", "scale=960:544"),
+    ("characters/marco_rubio/ref_rubio_qing_front.png", "h3_411_08_rubio_s10a", "2.10", "crop=544:544:170:0"),
+    ("characters/marco_rubio/ref_rubio_qing_half.png", "h3_411_09_rubio_s10b", "3.00", "crop=544:544:170:0"),
+    ("characters/scott_bessent/ref_bessent_qing_front.png", "h3_411_16_bessent_s19", "3.00", "crop=544:544:220:0"),
+    ("characters/scott_bessent/ref_bessent_qing_half.png", "h3_411_16_bessent_s19", "0.70", "crop=544:544:220:0"),
+    ("characters/jd_vance/ref_vance_qing_front.png", "h3_411_10_vance_s13", "1.20", "crop=544:544:340:0"),
+]
+
 CHAR_ASSETS: dict[str, dict[str, str]] = {
     "trump": {
-        "img1": "characters/trump/ref_trump_front.png",
-        "img2": "characters/trump/ref_trump_half.png",
+        "img1": "characters/trump/ref_trump_qing_front.png",
+        "img2": "characters/trump/ref_trump_qing_half.png",
         "desc": (
-            "the 78-year-old Caucasian man from <Picture 1> and <Picture 2> (Donald Trump: unmistakable sharp facial "
-            "structure, distinctive furrowed brow, golden blonde hair peeking neatly beneath the imperial Qing hat rim, "
-            "sharp blue eyes, stern authoritative expression, natural realistic skin pores and wrinkles matching the warm "
-            "palace lighting of <Video 1>)"
+            "the 78-year-old Caucasian Qing Emperor from <Picture 1> and <Picture 2> (Donald Trump wearing the exact black "
+            "and gold embroidered Qing imperial dragon robe, blue imperial inner collar, wooden court beads, and red-tasseled "
+            "Qing hat from <Video 1>; unmistakable sharp facial structure, furrowed brow, golden blonde hair peeking neatly "
+            "beneath the Qing hat rim, sharp blue eyes, stern authoritative expression, realistic skin pores matching warm palace lighting)"
         ),
-        "neg_extra": "beard, mustache",
+        "neg_extra": "beard, mustache, modern business suit, suit jacket, necktie, white shirt collar",
+    },
+    "trump_left": {
+        "img1": "characters/trump/ref_trump_qing_half.png",
+        "img2": "characters/trump/ref_trump_qing_wide.png",
+        "desc": (
+            "ONLY the Qing Emperor walking/standing in the black dragon robe with gold collar on the LEFT side of <Video 1> "
+            "replaced with Donald Trump from <Picture 1> and <Picture 2> (78-year-old Caucasian man in black Qing dragon robe "
+            "and red-tasseled imperial hat, matching the exact walking posture, back-to-side head turn, and small-to-medium "
+            "scale of the emperor in <Video 1>; do NOT paste Trump onto the bowing officials standing in line on the right)"
+        ),
+        "neg_extra": "beard, mustache, modern business suit, necktie, duplicated faces on right-side officials",
+    },
+    "trump_wide": {
+        "img1": "characters/trump/ref_trump_qing_wide.png",
+        "img2": "characters/trump/ref_trump_qing_half.png",
+        "desc": (
+            "WIDE HIGH-ANGLE ESTABLISHING SHOT matching the EXACT distant small full-body figure scale of <Video 1>: "
+            "preserve the exact high-angle palace floor perspective, surrounding rows of bowing Qing ministers, and the "
+            "small full-body standing figure of the emperor in the center of the hall; subtly match ONLY the small distant "
+            "emperor's face to Donald Trump from <Picture 1> while keeping his exact tiny head-to-body ratio, black dragon "
+            "robe, yellow-trimmed sleeves, and court posture from <Video 1>. STRICTLY FORBIDDEN to enlarge his head or overlay a big portrait"
+        ),
+        "neg_extra": "floating head, giant head, enlarged head, disembodied head, portrait overlay, modern business suit, necktie",
     },
     "marco_rubio": {
-        "img1": "characters/marco_rubio/ref_marco_rubio_front.png",
-        "img2": "characters/marco_rubio/ref_marco_rubio_half.png",
+        "img1": "characters/marco_rubio/ref_rubio_qing_front.png",
+        "img2": "characters/marco_rubio/ref_rubio_qing_half.png",
         "desc": (
-            "the 55-year-old man from <Picture 1> and <Picture 2> (Marco Rubio: unmistakable facial structure, "
-            "clean-shaven jaw, expressive forehead lines, sharp intense dark eyes, earnest assertive expression, "
-            "natural realistic skin texture seamlessly integrated under the Qing official hat and warm palace lighting of <Video 1>)"
+            "the 55-year-old Qing official from <Picture 1> and <Picture 2> (Marco Rubio wearing the exact dark Qing court "
+            "robe, blue collar, court beads, and red-tasseled official hat from <Video 1>; completely remove the original "
+            "actor's mustache/beard, clean-shaven jaw, expressive forehead lines, sharp intense dark eyes, earnest expression)"
         ),
-        "neg_extra": "beard, mustache",
+        "neg_extra": "beard, mustache, modern business suit, necktie",
     },
     "scott_bessent": {
-        "img1": "characters/scott_bessent/ref_scott_bessent_front.png",
-        "img2": "characters/scott_bessent/ref_scott_bessent_half.png",
+        "img1": "characters/scott_bessent/ref_bessent_qing_front.png",
+        "img2": "characters/scott_bessent/ref_bessent_qing_half.png",
         "desc": (
-            "the 62-year-old Caucasian man from <Picture 1> and <Picture 2> (Scott Bessent: distinguished composed facial "
-            "structure, clean-shaven jaw, silver-gray hair neatly under the Qing official hat rim, calm intelligent eyes, "
-            "subtle glasses optional or clear dignified expression, natural realistic skin texture matching <Video 1>'s lighting)"
+            "the 62-year-old Caucasian Qing official from <Picture 1> and <Picture 2> (Scott Bessent wearing the exact dark "
+            "embroidered Qing official robe and red-tasseled official hat from <Video 1>; COMPLETELY remove the original "
+            "actor's Chinese beard and mustache, clean-shaven distinguished jaw, silver-gray hair peeking neatly beneath the "
+            "hat rim, calm intelligent eyes, NO eyeglasses, natural realistic skin texture matching <Video 1>'s lighting)"
         ),
-        "neg_extra": "heavy beard",
+        "neg_extra": "beard, mustache, goatee, eyeglasses, glasses, modern business suit, necktie",
     },
     "jd_vance": {
-        "img1": "characters/jd_vance/ref_jd_vance_front.png",
+        "img1": "characters/jd_vance/ref_vance_qing_front.png",
         "img2": "characters/jd_vance/ref_jd_vance_half.png",
         "desc": (
-            "the 42-year-old Caucasian man from <Picture 1> and <Picture 2> (JD Vance: unmistakable neatly trimmed full "
-            "dark beard, sharp piercing blue eyes, fuller cheeks, tense cautious expression, natural realistic skin texture "
-            "matching <Video 1>'s warm palace lighting)"
+            "the 42-year-old Caucasian Qing official from <Picture 1> (JD Vance wearing the exact dark Qing official robe, "
+            "blue collar, court beads, and Qing hat from <Video 1>; neatly trimmed full dark beard, sharp piercing blue eyes, "
+            "tense cautious expression, realistic warm palace lighting)"
         ),
-        "neg_extra": "speaking mouth",
+        "neg_extra": "speaking mouth, modern business suit, necktie, eyeglasses",
     },
     "crowd": {
-        "img1": "characters/republicans/ref_republicans_front.png",
-        "img2": "characters/democrats/ref_democrats_front.png",
+        "img1": "characters/jd_vance/ref_vance_qing_front.png",
+        "img2": "characters/marco_rubio/ref_rubio_qing_front.png",
         "desc": (
-            "Western politicians and cabinet officials resembling the faces in <Picture 1> and <Picture 2> wearing the exact "
-            "Qing Dynasty dark official court robes, embroidered badges, court beads, and red-tasseled official hats from <Video 1>, "
-            "standing in tense solemn silence with bowed heads and realistic warm palace lighting"
+            "Western Caucasian Qing court officials replacing the foreground Chinese actors in <Video 1> — replace the right/front "
+            "foreground official's face with <Picture 1> and the left/adjacent foreground official's face with <Picture 2>, "
+            "preserving the EXACT Qing Dynasty dark court robes, blue collars, embroidered badges, court beads, and red-tasseled "
+            "official hats from <Video 1>, solemn silent listening expressions, NO eyeglasses, warm palace lighting"
         ),
-        "neg_extra": "speaking mouth",
+        "neg_extra": "speaking mouth, eyeglasses, glasses, modern business suit, necktie, original Chinese actor face",
     },
     "trump_bessent": {
-        "img1": "characters/trump/ref_trump_front.png",
-        "img2": "characters/scott_bessent/ref_scott_bessent_front.png",
+        "img1": "characters/trump/ref_trump_qing_front.png",
+        "img2": "characters/scott_bessent/ref_bessent_qing_front.png",
         "desc": (
-            "TWO distinct characters seamlessly replaced inside <Video 1>: replace the Qing Emperor's face (in yellow-collared "
-            "imperial dragon robe on the right) with Donald Trump from <Picture 1> (78-year-old Caucasian man, furrowed brow, "
-            "golden blonde hair under imperial hat, commanding expression), AND replace the bowing/listening minister's face "
-            "(in blue-collared dark court robe on the left) with Scott Bessent from <Picture 2> (62-year-old Caucasian man, "
-            "clean-shaven dignified composed face under red-tasseled Qing official hat), matching exact head angles and warm palace lighting"
+            "TWO distinct characters seamlessly replaced inside <Video 1>: replace the Qing Emperor's face (in imperial dragon "
+            "robe) with Donald Trump from <Picture 1> (78-year-old Caucasian man in Qing hat and dragon robe, furrowed brow, "
+            "commanding expression), AND replace the bowing/listening minister's face (in dark official court robe) with "
+            "Scott Bessent from <Picture 2> (62-year-old clean-shaven Caucasian man in Qing official hat and robe, NO beard, "
+            "NO eyeglasses), matching exact head angles and warm palace lighting"
         ),
-        "neg_extra": "heavy beard",
+        "neg_extra": "heavy beard, mustache, eyeglasses, modern business suit, necktie",
     },
 }
 
@@ -108,8 +144,8 @@ CHAR_ASSETS: dict[str, dict[str, str]] = {
 SEGMENTS_411: list[tuple[str, float, float, int, str, bool, str]] = [
     # S07 (17.60-33.40s): 康熙走过众阿哥队列并转身质问
     ("h3_411_01_trump_s07a", 17.60, 5.17, 124, "trump", True, "朕现在不是问你"),
-    ("h3_411_02_trump_s07b", 22.77, 5.17, 124, "trump", True, "应不应该推举黄仁勋，而是问你"),
-    ("h3_411_03_trump_s07c", 27.94, 5.17, 124, "trump", True, "有没有人推举黄仁勋！"),
+    ("h3_411_02_trump_s07b", 22.77, 5.17, 124, "trump_left", True, "应不应该推举黄仁勋，而是问你"),
+    ("h3_411_03_trump_s07c", 27.94, 5.17, 124, "trump_left", True, "有没有人推举黄仁勋！"),
     # S08 (33.40-42.80s): 佟国维 -> 鲁比奥 排除老黄旧部
     ("h3_411_04_rubio_s08a", 33.40, 4.70, 124, "marco_rubio", True, "有倒是有，不过多数是前CEO一党的人，像科莱特·克雷斯、"),
     ("h3_411_05_rubio_s08b", 38.10, 4.70, 124, "marco_rubio", True, "马拉科夫斯基、杰伊·普里等，他们写的荐章当然不能作数。"),
@@ -138,13 +174,13 @@ SEGMENTS_411: list[tuple[str, float, float, int, str, bool, str]] = [
     # S33 (98.00-147.00s): 乾清宫俯拍全景 康熙 -> 特朗普 踱步长段宣讲 (shot12 + shot13 + shot14)
     ("h3_411_21_trump_s33a", 98.00, 5.17, 124, "trump", False, ""),
     ("h3_411_22_trump_s33b", 103.17, 5.17, 124, "trump", True, "你们有些事啊，可能会觉得很奇怪，"),
-    ("h3_411_23_trump_s33c", 108.34, 5.17, 124, "trump", True, "甚至有人会认为朕是出尔反尔。"),
-    ("h3_411_24_trump_s33d", 113.51, 5.17, 124, "trump", True, "这里，朕要说明一下："),
+    ("h3_411_23_trump_s33c", 108.34, 5.17, 124, "trump_wide", True, "甚至有人会认为朕是出尔反尔。"),
+    ("h3_411_24_trump_s33d", 113.51, 5.17, 124, "trump_wide", True, "这里，朕要说明一下："),
     ("h3_411_25_trump_s33e", 118.68, 5.17, 124, "trump", True, "废黜CEO，是英伟达董事会独断专行，"),
     ("h3_411_26_trump_s33f", 123.85, 5.17, 124, "trump", True, "事先没有和你们商量。这有几个原因："),
     ("h3_411_27_trump_s33g", 129.02, 5.17, 124, "trump", True, "一是朕当时驻跸海湖庄园，事起肘腋之间，"),
-    ("h3_411_28_trump_s33h", 134.19, 5.17, 124, "trump", True, "许多情形晦暗不明，为美股与AI霸权想、"),
-    ("h3_411_29_trump_s33i", 139.36, 5.17, 124, "trump", True, "为美利坚国运想，也不得不先稳大局；"),
+    ("h3_411_28_trump_s33h", 134.19, 5.17, 124, "trump_wide", True, "许多情形晦暗不明，为美股与AI霸权想、"),
+    ("h3_411_29_trump_s33i", 139.36, 5.17, 124, "trump_wide", True, "为美利坚国运想，也不得不先稳大局；"),
     ("h3_411_30_trump_s33j", 144.53, 2.47, 73, "trump", True, "先稳大局；"),
     # S34-S41 (147.00-161.80s): 康熙 -> 特朗普 缓步穿行 (shot15)
     ("h3_411_31_trump_s34a", 147.00, 5.17, 124, "trump", True, "二是当时黄仁勋的荒诞不经，"),
@@ -158,9 +194,9 @@ SEGMENTS_411: list[tuple[str, float, float, int, str, bool, str]] = [
     ("h3_411_38_trump_s42e", 182.48, 5.17, 124, "trump", True, "贝森特的折子写得好啊："),
     ("h3_411_39_trump_s42f", 187.65, 4.15, 107, "trump", True, "贝森特的折子写得好啊："),
     # S43 (191.80-213.20s): 乾清宫俯拍宣读贝森特奏折 (shot17 + shot18 + shot19a)
-    ("h3_411_40_trump_s43a", 191.80, 5.17, 124, "trump", True, "所谓无心为恶，虽恶不罚。况且黄仁勋之过因风波所致，"),
+    ("h3_411_40_trump_s43a", 191.80, 5.17, 124, "trump_wide", True, "所谓无心为恶，虽恶不罚。况且黄仁勋之过因风波所致，"),
     ("h3_411_41_trump_s43b", 196.97, 5.17, 124, "trump", True, "伏祈总统念昔日知遇之情、施宽容之道，外则增设首席合规官，"),
-    ("h3_411_42_trump_s43c", 202.14, 5.17, 124, "trump", True, "内则礼聘归位以圣意感其心，倘能使黄仁勋重振英伟达、"),
+    ("h3_411_42_trump_s43c", 202.14, 5.17, 124, "trump_wide", True, "内则礼聘归位以圣意感其心，倘能使黄仁勋重振英伟达、"),
     ("h3_411_43_trump_s43d", 207.31, 5.17, 124, "trump", True, "修心向善，则不仅为硅谷之福，亦美利坚与天下股民之福。"),
     # S44-S45 (212.48-217.40s): 康熙 -> 特朗普 收折点名「——贝森特！」
     ("h3_411_44_trump_s44", 212.48, 4.92, 124, "trump", True, "亦美利坚与天下股民之福。——贝森特！"),
@@ -196,33 +232,56 @@ def run_cmd(cmd: list[str], check: bool = True) -> subprocess.CompletedProcess[s
 
 def build_prompt(role_key: str, is_speaking: bool, speech_hint: str) -> tuple[str, str]:
     c = CHAR_ASSETS[role_key]
-    if is_speaking and speech_hint:
+    _ = speech_hint  # 严禁将任何中文台词写入视觉或音频 Prompt，彻底消除 H3 偶发烧录中文字幕的诱因
+    if is_speaking:
         prompt = (
-            f"Exact live-action video edit of <Video 1>: preserve the exact camera framing, camera movement, warm Qing "
-            f"Dynasty Qianqing Palace interior lighting, wooden lattice background, official court robes, embroidered badges, "
-            f"court beads, red-tasseled Qing hats, and body posture from <Video 1>. Replace ONLY the face and head identity "
-            f"with {c['desc']}. Preserve exact head movements and natural lip-sync speaking in Mandarin Chinese using the exact "
-            f"voice timbre of <Audio 1>: \"{speech_hint}\" Clean cinema picture, strictly NO subtitles, NO captions, "
-            f"NO Chinese or English text overlays, NO white borders, NO watermarks anywhere on screen. "
-            f"Audio: clear Mandarin Chinese dialogue in <Audio 1>'s voice saying \"{speech_hint}\", quiet palace room tone, zero background music."
+            f"Exact live-action video edit of <Video 1>: preserve the exact camera framing, camera angle, camera movement, "
+            f"warm Qing Dynasty Qianqing Palace interior lighting, wooden lattice background, Qing Dynasty imperial robes, "
+            f"embroidered badges, wooden court beads, red-tasseled Qing hats, and body posture from <Video 1>. "
+            f"Replace ONLY the face and head identity with {c['desc']}. Preserve exact head movements and natural lip-sync "
+            f"speaking in Mandarin Chinese synchronized cleanly to <Audio 1>. Pure clean 35mm cinema picture with completely "
+            f"clean bottom frame, strictly NO subtitles, NO captions, NO Chinese characters, NO English text, NO vertical "
+            f"blur lines, NO modern business suit, NO necktie, NO white borders, NO watermarks anywhere on screen. "
+            f"Audio: clear Mandarin Chinese dialogue matching <Audio 1> voice timbre and pacing, quiet wooden palace room tone, zero background music."
         )
     else:
         prompt = (
-            f"Exact live-action video edit of <Video 1>: preserve the exact camera framing, camera movement, warm Qing "
-            f"Dynasty Qianqing Palace interior lighting, wooden lattice background, official court robes, embroidered badges, "
-            f"court beads, red-tasseled Qing hats, and subtle head/eye motion from <Video 1>. Replace ONLY the face and head "
-            f"identity with {c['desc']}. Keep mouths closed in solemn silent listening and reaction, no speaking. "
-            f"Clean cinema picture, strictly NO subtitles, NO captions, NO Chinese or English text overlays, NO white borders, "
-            f"NO watermarks anywhere on screen. Audio: quiet tense wooden palace interior room tone, faint rustle of silk robes, zero dialogue."
+            f"Exact live-action video edit of <Video 1>: preserve the exact camera framing, camera angle, camera movement, "
+            f"warm Qing Dynasty Qianqing Palace interior lighting, wooden lattice background, Qing Dynasty official court robes, "
+            f"embroidered badges, court beads, red-tasseled Qing hats, and subtle head/eye motion from <Video 1>. "
+            f"Replace ONLY the face and head identity with {c['desc']}. Keep mouths closed in solemn silent listening and "
+            f"reaction, no speaking. Pure clean 35mm cinema picture with completely clean bottom frame, strictly NO subtitles, "
+            f"NO captions, NO Chinese characters, NO English text, NO vertical blur lines, NO modern business suit, NO necktie, "
+            f"NO white borders, NO watermarks anywhere on screen. Audio: quiet tense wooden palace interior room tone, faint rustle of silk robes, zero dialogue."
         )
     neg = (
-        f"subtitles, captions, text, Chinese characters, watermark, logo, white border, pillarbox, frame border, "
-        f"blurry face, distorted eyes, plastic skin, face swap seam, modern clothes, {c['neg_extra']}"
+        f"subtitles, captions, text, Chinese characters, bottom text, vertical lines, vertical blur bars, watermark, logo, "
+        f"white border, pillarbox, frame border, blurry face, distorted eyes, plastic skin, face swap seam, "
+        f"modern business suit, suit jacket, necktie, collared dress shirt, modern clothes, {c['neg_extra']}"
     )
     return prompt, neg
 
 
-def prep_clips_and_csv(project_dir: Path, repo_root: Path) -> Path:
+def ensure_qing_anchors(project_dir: Path, source_batch: str = "h3_411_full_v1") -> None:
+    """从已验收干净的清宫 H3 分镜自动抽帧裁切单人清宫定妆锚点（无西装/无领带/无背景人脸干扰）。"""
+    bdir = project_dir / "outputs" / source_batch
+    for rel_dst, src_tid, ts, vf in QING_ANCHOR_SPECS:
+        dst = project_dir / rel_dst
+        if dst.is_file() and dst.stat().st_size > 10_000:
+            continue
+        cands = sorted(bdir.glob(f"{src_tid}*.mp4"))
+        if not cands:
+            raise FileNotFoundError(f"无法提取清宫定妆参考图 {rel_dst}：找不到源分镜 {bdir}/{src_tid}*.mp4")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        run_cmd([
+            "ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",
+            "-ss", ts, "-i", str(cands[-1]), "-frames:v", "1",
+            "-vf", vf, str(dst),
+        ])
+        print(f"[清宫定妆锚点就绪] {rel_dst} <- {cands[-1].name} @{ts}s ({vf})", flush=True)
+
+
+def prep_clips_and_csv(project_dir: Path, repo_root: Path, force_reprep: bool = False) -> Path:
     raw_video = project_dir / "videos" / "raw_court_ep12.mp4"
     vocals_411 = project_dir / "outputs" / "audio_411" / "vocals_origtone_411.wav"
     if not raw_video.is_file():
@@ -230,35 +289,34 @@ def prep_clips_and_csv(project_dir: Path, repo_root: Path) -> Path:
     if not vocals_411.is_file():
         raise FileNotFoundError(f"请先运行 build_origtone_audio_411.py 生成全片原语气干声: {vocals_411}")
 
+    ensure_qing_anchors(project_dir)
+
     # 同步工作流 JSON
     wf_dst = project_dir / "workflows"
     wf_dst.mkdir(parents=True, exist_ok=True)
     for wf in (repo_root / "workflows" / "shared").glob("*.json"):
         shutil.copy2(wf, wf_dst / wf.name)
 
-    clips_dir = project_dir / "videos" / "clips_411"
+    clips_dir = project_dir / "videos" / "clips_411_v2"
     audio_dir = project_dir / "audio" / "clips_411"
     clips_dir.mkdir(parents=True, exist_ok=True)
     audio_dir.mkdir(parents=True, exist_ok=True)
 
-    dl_x = max(1, int(WIDTH * 0.06))
-    dl_w = min(WIDTH - dl_x - 2, int(WIDTH * 0.88))
-    dl_y = max(1, int(HEIGHT * 0.84))
-    dl_h = min(HEIGHT - dl_y - 2, int(HEIGHT * 0.14))
+    # 彻底裁除原片底部 20% 字幕带（保留顶部 80% 完整构图后按 16:9 居中裁切并缩放到 960x544），零 delogo 模糊残影、零原片字幕像素！
     vf = (
         f"fps={FPS},"
-        f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
-        f"crop={WIDTH}:{HEIGHT},"
-        f"delogo=x={dl_x}:y={dl_y}:w={dl_w}:h={dl_h}:show=0"
+        f"crop=iw:trunc(ih*0.80/2)*2:0:0,"
+        f"crop=trunc(ih*16/9/2)*2:ih,"
+        f"scale={WIDTH}:{HEIGHT}:flags=lanczos"
     )
 
-    csv_path = project_dir / "tasks_h3_411_full.csv"
+    csv_path = project_dir / "tasks_h3_411_v2.csv"
     rows: list[dict[str, Any]] = []
     for idx, (tid, s_sec, keep_dur, frames, role_key, is_speaking, hint) in enumerate(SEGMENTS_411, start=1):
         clip_dur = max(keep_dur, frames / FPS) + 0.15
-        v_rel = f"videos/clips_411/{tid}.mp4"
+        v_rel = f"videos/clips_411_v2/{tid}.mp4"
         v_path = project_dir / v_rel
-        if not v_path.is_file() or v_path.stat().st_size < 10_000:
+        if force_reprep or not v_path.is_file() or v_path.stat().st_size < 10_000:
             run_cmd([
                 "ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",
                 "-ss", f"{s_sec:.2f}", "-i", str(raw_video), "-t", f"{clip_dur:.2f}",
@@ -423,19 +481,58 @@ def assemble_full_411(project_dir: Path, batch_name: str, work_dir: Path) -> Pat
     return final_mp4
 
 
+def export_review_clips(project_dir: Path, batch_name: str, task_ids: list[str] | None = None) -> list[Path]:
+    """将指定或本批已生成的独立分镜配好精确原片语气 Seed-VC 音轨，导出到 outputs/review_shots_v2/ 供逐镜审阅（绝不拼接）。"""
+    bdir = project_dir / "outputs" / batch_name
+    master_wav = project_dir / "outputs" / "audio_411" / "master_origtone_411.wav"
+    review_dir = project_dir / "outputs" / f"review_{batch_name}"
+    review_dir.mkdir(parents=True, exist_ok=True)
+    target_set = set(task_ids) if task_ids else None
+    exported: list[Path] = []
+    for idx, (tid, s_sec, keep_dur, _fr, _role, _spk, _hint) in enumerate(SEGMENTS_411, start=1):
+        if target_set is not None and tid not in target_set:
+            continue
+        cands = sorted(bdir.glob(f"{tid}*.mp4"))
+        if not cands:
+            continue
+        src_p = cands[-1]
+        out_p = review_dir / f"{idx:02d}_{tid}.mp4"
+        crop_f = detect_white_border_crop(src_p) or ""
+        vf = (
+            f"trim=start=0:duration={keep_dur:.3f},setpts=PTS-STARTPTS,"
+            f"{crop_f}scale={WIDTH}:{HEIGHT}:flags=lanczos,setsar=1,fps={FPS},format=yuv420p"
+        )
+        run_cmd([
+            "ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",
+            "-i", str(src_p),
+            "-ss", f"{s_sec:.3f}", "-t", f"{keep_dur:.3f}", "-i", str(master_wav),
+            "-vf", vf,
+            "-map", "0:v:0", "-map", "1:a:0",
+            "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-ar", "32000", "-ac", "2", "-b:a", "192k",
+            "-shortest", "-movflags", "+faststart", str(out_p),
+        ])
+        exported.append(out_p)
+        print(f"[独立分镜审阅件落盘] {out_p}", flush=True)
+    os.sync()
+    return exported
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="运行 4:11 全片 MiniMax H3 33.1B 未剪枝 Ref2VA 批处理与最终合片")
+    parser = argparse.ArgumentParser(description="运行 4:11 全片 MiniMax H3 33.1B 未剪枝 Ref2VA 逐镜批处理与审阅导出")
     parser.add_argument("--repo-root", default="/content/AI-Video")
     parser.add_argument("--project", default="02_yongzheng_ep12_huang")
-    parser.add_argument("--batch-name", default="h3_411_full_v1")
+    parser.add_argument("--batch-name", default="h3_411_fix_v2")
     parser.add_argument("--drive-root", default="/content/drive/MyDrive/AI_Video")
     parser.add_argument("--work-dir", default="/content/work_h3_411")
     parser.add_argument("--stage-backend", default="auto")
     parser.add_argument("--range-workers", type=int, default=16)
-    parser.add_argument("--only-tasks", default="", help="可选：逗号分隔的任务 ID 子集（支持分波次运行）")
+    parser.add_argument("--only-tasks", default="", help="可选：逗号或空格分隔的任务 ID 子集（支持逐镜确认）")
     parser.add_argument("--prep-only", action="store_true")
+    parser.add_argument("--force-reprep", action="store_true")
     parser.add_argument("--assemble-only", action="store_true")
-    parser.add_argument("--skip-assemble", action="store_true")
+    parser.add_argument("--skip-assemble", action="store_true", default=True)
+    parser.add_argument("--allow-auto-assemble", action="store_true", help="显式允许跑完后自动合片（默认关闭，遵守逐镜确认制）")
     parser.add_argument("--force-unet", default="")
     args = parser.parse_args()
 
@@ -448,9 +545,11 @@ def main() -> int:
         assemble_full_411(project_dir, args.batch_name, work_dir)
         return 0
 
-    csv_path = prep_clips_and_csv(project_dir, repo_root)
+    csv_path = prep_clips_and_csv(project_dir, repo_root, force_reprep=args.force_reprep)
     if args.prep_only:
         return 0
+
+    only_list = [t.strip() for t in args.only_tasks.replace(",", " ").split() if t.strip()]
 
     vram_gb = detect_vram_gb()
     print(f"[硬件探测] 当前 GPU 显存: {vram_gb:.1f} GB", flush=True)
@@ -510,8 +609,8 @@ def main() -> int:
             "--batch-name", args.batch_name,
             "--override-unet", override_unet,
         ]
-        if args.only_tasks.strip():
-            runner_cmd.extend(["--only-tasks", args.only_tasks.strip()])
+        if only_list:
+            runner_cmd.extend(["--only-tasks", *only_list])
         if vram_gb < 35.0:
             runner_cmd.append("--tiled-vae")
         res = subprocess.run(runner_cmd, check=False)
@@ -527,7 +626,10 @@ def main() -> int:
     if runner_rc != 0:
         raise RuntimeError(f"MiniMax H3 批处理存在未完成任务 (exit={runner_rc})，已完成部分已落盘 manifest.jsonl，可直接断点续跑！")
 
-    if not args.skip_assemble and not args.only_tasks.strip():
+    # 每完成一批/单镜，立即自动导出带原片语气 Seed-VC 音轨的独立审阅切片（绝不自动拼接）
+    export_review_clips(project_dir, args.batch_name, only_list or None)
+
+    if args.allow_auto_assemble and not only_list:
         assemble_full_411(project_dir, args.batch_name, work_dir)
     return 0
 

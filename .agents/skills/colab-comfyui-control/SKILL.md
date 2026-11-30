@@ -97,7 +97,7 @@ description: >-
 > 以下区块由 `.agents/hooks/sync_colab_comfyui_skill.py` 根据仓库内 `configs/`、`scripts/`、`notebooks/` 与 `workflows/shared/` 实时生成并校验。修改任何流程脚本、配置、Notebook 或工作流模板时，项目级 Hook 会自动同步更新本区块。
 
 <!-- pipeline-baseline:begin -->
-<!-- pipeline-baseline:state 84b9df2e6160fe8c52d81d585b763db781eb6984573934c4ae16297288dded6c -->
+<!-- pipeline-baseline:state 8c31c126a746786075bafd916edf56408b8e61c211c2e9c890a564c6804762b1 -->
 
 ### 6.1 运行时配置与 GPU 档位 (`configs/runtime_profile.json`)
 
@@ -155,7 +155,7 @@ description: >-
 | `scripts/prepare_source_video.py` | `--project-dir`, `--source-url`, `--source-video`, `--skip-download`, `--dry-run` |
 | `scripts/redub_original_tone_15s.py` | `--project-dir`, `--shared-models-dir`, `--batch-name`, `--work-dir`, `--seed-vc-dir`, `--indextts-dir`, `--diffusion-steps` |
 | `scripts/run_h3_15s_preview.py` | `--repo-root`, `--project`, `--batch-name`, `--drive-root`, `--stage-backend`, `--range-workers`, `--force-unet` |
-| `scripts/run_h3_411_full.py` | `--repo-root`, `--project`, `--batch-name`, `--drive-root`, `--work-dir`, `--stage-backend`, `--range-workers`, `--only-tasks`, `--prep-only`, `--assemble-only`, `--skip-assemble`, `--force-unet` |
+| `scripts/run_h3_411_full.py` | `--repo-root`, `--project`, `--batch-name`, `--drive-root`, `--work-dir`, `--stage-backend`, `--range-workers`, `--only-tasks`, `--prep-only`, `--force-reprep`, `--assemble-only`, `--skip-assemble`, `--allow-auto-assemble`, `--force-unet` |
 | `scripts/setup_env.py` | `--repo-root`, `--project`, `--packs`, `--mode`, `--stage-backend`, `--range-workers`, `--enable-ltx`, `--sageattention`, `--sync-project-configs` |
 | `scripts/sync_models_to_drive.py` | `--manifest`, `--repo-root`, `--project`, `--drive-root`, `--packs`, `--hf-token`, `--transfer-mode`, `--file-workers`, `--fetch-workers`, `--upload-chunk-mb`, `--force`, `--list` |
 | `scripts/validate_storyboard.py` | `--repo-root`, `--project`, `--max-seconds` |
