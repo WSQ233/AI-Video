@@ -504,6 +504,12 @@ def ensure_deps(seed_vc_dir: Path, indextts_dir: Path) -> None:
         run_cmd(["git", "clone", "--depth", "1", "https://github.com/Plachtaa/seed-vc.git", str(seed_vc_dir)])
 
     try:
+        __import__("dac")
+    except Exception:
+        # 用 --no-deps 安装 descript-audio-codec，避免降级 protobuf 破坏 transformers/TF
+        run_cmd([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "descript-audio-codec", "argbind"])
+
+    try:
         tf_ver = importlib.metadata.version("transformers")
     except Exception:
         tf_ver = ""
