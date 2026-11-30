@@ -33,22 +33,21 @@ WIDTH = 960
 HEIGHT = 544
 
 
-# 角色清宫定妆视觉锚点字典（由已验证干净的 H3 清宫分镜自动提取单人近景/中远景，彻底杜绝现代西装/领带串戏）
+# 角色清宫定妆视觉锚点字典（严格裁切 y=0..460 人物胸口以上 460x460 纯净清宫定妆照，零底部残影、零整帧串机位、零西装领带）
 QING_ANCHOR_SPECS: list[tuple[str, str, str, str]] = [
-    ("characters/trump/ref_trump_qing_front.png", "h3_411_22_trump_s33b", "2.10", "crop=544:544:140:0"),
-    ("characters/trump/ref_trump_qing_half.png", "h3_411_01_trump_s07a", "1.40", "crop=544:544:110:0"),
-    ("characters/trump/ref_trump_qing_wide.png", "h3_411_35_trump_s42b", "2.20", "scale=960:544"),
-    ("characters/marco_rubio/ref_rubio_qing_front.png", "h3_411_08_rubio_s10a", "2.10", "crop=544:544:170:0"),
-    ("characters/marco_rubio/ref_rubio_qing_half.png", "h3_411_09_rubio_s10b", "3.00", "crop=544:544:170:0"),
-    ("characters/scott_bessent/ref_bessent_qing_front.png", "h3_411_16_bessent_s19", "3.00", "crop=544:544:220:0"),
-    ("characters/scott_bessent/ref_bessent_qing_half.png", "h3_411_16_bessent_s19", "0.70", "crop=544:544:220:0"),
-    ("characters/jd_vance/ref_vance_qing_front.png", "h3_411_10_vance_s13", "1.20", "crop=544:544:340:0"),
+    ("characters/trump/ref_trump_qing460_front.png", "h3_411_22_trump_s33b", "2.10", "crop=460:460:180:0"),
+    ("characters/trump/ref_trump_qing460_half.png", "h3_411_01_trump_s07a", "1.40", "crop=460:460:150:0"),
+    ("characters/marco_rubio/ref_rubio_qing460_front.png", "h3_411_08_rubio_s10a", "2.10", "crop=460:460:210:0"),
+    ("characters/marco_rubio/ref_rubio_qing460_half.png", "h3_411_09_rubio_s10b", "3.00", "crop=460:460:210:0"),
+    ("characters/scott_bessent/ref_bessent_qing460_front.png", "h3_411_16_bessent_s19", "3.00", "crop=460:460:260:0"),
+    ("characters/scott_bessent/ref_bessent_qing460_half.png", "h3_411_16_bessent_s19", "0.70", "crop=460:460:260:0"),
+    ("characters/jd_vance/ref_vance_qing460_front.png", "h3_411_10_vance_s13", "1.20", "crop=460:460:380:0"),
 ]
 
 CHAR_ASSETS: dict[str, dict[str, str]] = {
     "trump": {
-        "img1": "characters/trump/ref_trump_qing_front.png",
-        "img2": "characters/trump/ref_trump_qing_half.png",
+        "img1": "characters/trump/ref_trump_qing460_front.png",
+        "img2": "characters/trump/ref_trump_qing460_half.png",
         "desc": (
             "the 78-year-old Caucasian Qing Emperor from <Picture 1> and <Picture 2> (Donald Trump wearing the exact black "
             "and gold embroidered Qing imperial dragon robe, blue imperial inner collar, wooden court beads, and red-tasseled "
@@ -57,32 +56,21 @@ CHAR_ASSETS: dict[str, dict[str, str]] = {
         ),
         "neg_extra": "beard, mustache, modern business suit, suit jacket, necktie, white shirt collar",
     },
-    "trump_left": {
-        "img1": "characters/trump/ref_trump_qing_half.png",
-        "img2": "characters/trump/ref_trump_qing_wide.png",
+    "trump_relay": {
+        "img1": "characters/trump/ref_trump_qing460_front.png",
+        "img2": "characters/trump/ref_trump_qing460_half.png",
         "desc": (
-            "ONLY the Qing Emperor walking/standing in the black dragon robe with gold collar on the LEFT side of <Video 1> "
-            "replaced with Donald Trump from <Picture 1> and <Picture 2> (78-year-old Caucasian man in black Qing dragon robe "
-            "and red-tasseled imperial hat, matching the exact walking posture, back-to-side head turn, and small-to-medium "
-            "scale of the emperor in <Video 1>; do NOT paste Trump onto the bowing officials standing in line on the right)"
+            "the 78-year-old Caucasian Qing Emperor from <Picture 1> and <Picture 2> (Donald Trump wearing authentic black "
+            "and gold embroidered Qing imperial dragon robe, blue inner collar, dark wooden court beads, and black velvet "
+            "red-tasseled Qing imperial hat, standing inside the warm wooden-lattice Qianqing Palace hall with softly blurred "
+            "solemn bowing Qing court officials in dark blue court robes standing in background rows; steady cinema medium "
+            "close-up shot, warm golden lantern palace lighting, authoritative commanding expression)"
         ),
-        "neg_extra": "beard, mustache, modern business suit, necktie, duplicated faces on right-side officials",
-    },
-    "trump_wide": {
-        "img1": "characters/trump/ref_trump_qing_wide.png",
-        "img2": "characters/trump/ref_trump_qing_half.png",
-        "desc": (
-            "WIDE HIGH-ANGLE ESTABLISHING SHOT matching the EXACT distant small full-body figure scale of <Video 1>: "
-            "preserve the exact high-angle palace floor perspective, surrounding rows of bowing Qing ministers, and the "
-            "small full-body standing figure of the emperor in the center of the hall; subtly match ONLY the small distant "
-            "emperor's face to Donald Trump from <Picture 1> while keeping his exact tiny head-to-body ratio, black dragon "
-            "robe, yellow-trimmed sleeves, and court posture from <Video 1>. STRICTLY FORBIDDEN to enlarge his head or overlay a big portrait"
-        ),
-        "neg_extra": "floating head, giant head, enlarged head, disembodied head, portrait overlay, modern business suit, necktie",
+        "neg_extra": "beard, mustache, modern business suit, suit jacket, necktie, white shirt collar, floating head, giant head, back of head",
     },
     "marco_rubio": {
-        "img1": "characters/marco_rubio/ref_rubio_qing_front.png",
-        "img2": "characters/marco_rubio/ref_rubio_qing_half.png",
+        "img1": "characters/marco_rubio/ref_rubio_qing460_front.png",
+        "img2": "characters/marco_rubio/ref_rubio_qing460_half.png",
         "desc": (
             "the 55-year-old Qing official from <Picture 1> and <Picture 2> (Marco Rubio wearing the exact dark Qing court "
             "robe, blue collar, court beads, and red-tasseled official hat from <Video 1>; completely remove the original "
@@ -91,8 +79,8 @@ CHAR_ASSETS: dict[str, dict[str, str]] = {
         "neg_extra": "beard, mustache, modern business suit, necktie",
     },
     "scott_bessent": {
-        "img1": "characters/scott_bessent/ref_bessent_qing_front.png",
-        "img2": "characters/scott_bessent/ref_bessent_qing_half.png",
+        "img1": "characters/scott_bessent/ref_bessent_qing460_front.png",
+        "img2": "characters/scott_bessent/ref_bessent_qing460_half.png",
         "desc": (
             "the 62-year-old Caucasian Qing official from <Picture 1> and <Picture 2> (Scott Bessent wearing the exact dark "
             "embroidered Qing official robe and red-tasseled official hat from <Video 1>; COMPLETELY remove the original "
@@ -102,7 +90,7 @@ CHAR_ASSETS: dict[str, dict[str, str]] = {
         "neg_extra": "beard, mustache, goatee, eyeglasses, glasses, modern business suit, necktie",
     },
     "jd_vance": {
-        "img1": "characters/jd_vance/ref_vance_qing_front.png",
+        "img1": "characters/jd_vance/ref_vance_qing460_front.png",
         "img2": "characters/jd_vance/ref_jd_vance_half.png",
         "desc": (
             "the 42-year-old Caucasian Qing official from <Picture 1> (JD Vance wearing the exact dark Qing official robe, "
@@ -112,8 +100,8 @@ CHAR_ASSETS: dict[str, dict[str, str]] = {
         "neg_extra": "speaking mouth, modern business suit, necktie, eyeglasses",
     },
     "crowd": {
-        "img1": "characters/jd_vance/ref_vance_qing_front.png",
-        "img2": "characters/marco_rubio/ref_rubio_qing_front.png",
+        "img1": "characters/jd_vance/ref_vance_qing460_front.png",
+        "img2": "characters/marco_rubio/ref_rubio_qing460_front.png",
         "desc": (
             "Western Caucasian Qing court officials replacing the foreground Chinese actors in <Video 1> — replace the right/front "
             "foreground official's face with <Picture 1> and the left/adjacent foreground official's face with <Picture 2>, "
@@ -123,8 +111,8 @@ CHAR_ASSETS: dict[str, dict[str, str]] = {
         "neg_extra": "speaking mouth, eyeglasses, glasses, modern business suit, necktie, original Chinese actor face",
     },
     "trump_bessent": {
-        "img1": "characters/trump/ref_trump_qing_front.png",
-        "img2": "characters/scott_bessent/ref_bessent_qing_front.png",
+        "img1": "characters/trump/ref_trump_qing460_front.png",
+        "img2": "characters/scott_bessent/ref_bessent_qing460_front.png",
         "desc": (
             "TWO distinct characters seamlessly replaced inside <Video 1>: replace the Qing Emperor's face (in imperial dragon "
             "robe) with Donald Trump from <Picture 1> (78-year-old Caucasian man in Qing hat and dragon robe, furrowed brow, "
@@ -144,8 +132,8 @@ CHAR_ASSETS: dict[str, dict[str, str]] = {
 SEGMENTS_411: list[tuple[str, float, float, int, str, bool, str]] = [
     # S07 (17.60-33.40s): 康熙走过众阿哥队列并转身质问
     ("h3_411_01_trump_s07a", 17.60, 5.17, 124, "trump", True, "朕现在不是问你"),
-    ("h3_411_02_trump_s07b", 22.77, 5.17, 124, "trump_left", True, "应不应该推举黄仁勋，而是问你"),
-    ("h3_411_03_trump_s07c", 27.94, 5.17, 124, "trump_left", True, "有没有人推举黄仁勋！"),
+    ("h3_411_02_trump_s07b", 22.77, 5.17, 124, "trump_relay", True, "应不应该推举黄仁勋，而是问你"),
+    ("h3_411_03_trump_s07c", 27.94, 5.17, 124, "trump", True, "有没有人推举黄仁勋！"),
     # S08 (33.40-42.80s): 佟国维 -> 鲁比奥 排除老黄旧部
     ("h3_411_04_rubio_s08a", 33.40, 4.70, 124, "marco_rubio", True, "有倒是有，不过多数是前CEO一党的人，像科莱特·克雷斯、"),
     ("h3_411_05_rubio_s08b", 38.10, 4.70, 124, "marco_rubio", True, "马拉科夫斯基、杰伊·普里等，他们写的荐章当然不能作数。"),
@@ -174,13 +162,13 @@ SEGMENTS_411: list[tuple[str, float, float, int, str, bool, str]] = [
     # S33 (98.00-147.00s): 乾清宫俯拍全景 康熙 -> 特朗普 踱步长段宣讲 (shot12 + shot13 + shot14)
     ("h3_411_21_trump_s33a", 98.00, 5.17, 124, "trump", False, ""),
     ("h3_411_22_trump_s33b", 103.17, 5.17, 124, "trump", True, "你们有些事啊，可能会觉得很奇怪，"),
-    ("h3_411_23_trump_s33c", 108.34, 5.17, 124, "trump_wide", True, "甚至有人会认为朕是出尔反尔。"),
-    ("h3_411_24_trump_s33d", 113.51, 5.17, 124, "trump_wide", True, "这里，朕要说明一下："),
+    ("h3_411_23_trump_s33c", 108.34, 5.17, 124, "trump_relay", True, "甚至有人会认为朕是出尔反尔。"),
+    ("h3_411_24_trump_s33d", 113.51, 5.17, 124, "trump_relay", True, "这里，朕要说明一下："),
     ("h3_411_25_trump_s33e", 118.68, 5.17, 124, "trump", True, "废黜CEO，是英伟达董事会独断专行，"),
     ("h3_411_26_trump_s33f", 123.85, 5.17, 124, "trump", True, "事先没有和你们商量。这有几个原因："),
     ("h3_411_27_trump_s33g", 129.02, 5.17, 124, "trump", True, "一是朕当时驻跸海湖庄园，事起肘腋之间，"),
-    ("h3_411_28_trump_s33h", 134.19, 5.17, 124, "trump_wide", True, "许多情形晦暗不明，为美股与AI霸权想、"),
-    ("h3_411_29_trump_s33i", 139.36, 5.17, 124, "trump_wide", True, "为美利坚国运想，也不得不先稳大局；"),
+    ("h3_411_28_trump_s33h", 134.19, 5.17, 124, "trump_relay", True, "许多情形晦暗不明，为美股与AI霸权想、"),
+    ("h3_411_29_trump_s33i", 139.36, 5.17, 124, "trump_relay", True, "为美利坚国运想，也不得不先稳大局；"),
     ("h3_411_30_trump_s33j", 144.53, 2.47, 73, "trump", True, "先稳大局；"),
     # S34-S41 (147.00-161.80s): 康熙 -> 特朗普 缓步穿行 (shot15)
     ("h3_411_31_trump_s34a", 147.00, 5.17, 124, "trump", True, "二是当时黄仁勋的荒诞不经，"),
@@ -194,9 +182,9 @@ SEGMENTS_411: list[tuple[str, float, float, int, str, bool, str]] = [
     ("h3_411_38_trump_s42e", 182.48, 5.17, 124, "trump", True, "贝森特的折子写得好啊："),
     ("h3_411_39_trump_s42f", 187.65, 4.15, 107, "trump", True, "贝森特的折子写得好啊："),
     # S43 (191.80-213.20s): 乾清宫俯拍宣读贝森特奏折 (shot17 + shot18 + shot19a)
-    ("h3_411_40_trump_s43a", 191.80, 5.17, 124, "trump_wide", True, "所谓无心为恶，虽恶不罚。况且黄仁勋之过因风波所致，"),
+    ("h3_411_40_trump_s43a", 191.80, 5.17, 124, "trump_relay", True, "所谓无心为恶，虽恶不罚。况且黄仁勋之过因风波所致，"),
     ("h3_411_41_trump_s43b", 196.97, 5.17, 124, "trump", True, "伏祈总统念昔日知遇之情、施宽容之道，外则增设首席合规官，"),
-    ("h3_411_42_trump_s43c", 202.14, 5.17, 124, "trump_wide", True, "内则礼聘归位以圣意感其心，倘能使黄仁勋重振英伟达、"),
+    ("h3_411_42_trump_s43c", 202.14, 5.17, 124, "trump_relay", True, "内则礼聘归位以圣意感其心，倘能使黄仁勋重振英伟达、"),
     ("h3_411_43_trump_s43d", 207.31, 5.17, 124, "trump", True, "修心向善，则不仅为硅谷之福，亦美利坚与天下股民之福。"),
     # S44-S45 (212.48-217.40s): 康熙 -> 特朗普 收折点名「——贝森特！」
     ("h3_411_44_trump_s44", 212.48, 4.92, 124, "trump", True, "亦美利坚与天下股民之福。——贝森特！"),
@@ -233,7 +221,17 @@ def run_cmd(cmd: list[str], check: bool = True) -> subprocess.CompletedProcess[s
 def build_prompt(role_key: str, is_speaking: bool, speech_hint: str) -> tuple[str, str]:
     c = CHAR_ASSETS[role_key]
     _ = speech_hint  # 严禁将任何中文台词写入视觉或音频 Prompt，彻底消除 H3 偶发烧录中文字幕的诱因
-    if is_speaking:
+    if role_key == "trump_relay":
+        prompt = (
+            f"Live-action 35mm historical Chinese palace drama film shot: {c['desc']}. "
+            f"Slow subtle camera push-in at eye level as he speaks solemnly with natural facial expressions, slight authoritative "
+            f"head gestures, and crisp natural lip-sync speaking in Mandarin Chinese synchronized cleanly to <Audio 1>. "
+            f"Pure clean cinema picture with completely clean bottom frame, strictly NO subtitles, NO captions, "
+            f"NO Chinese characters, NO English text, NO vertical blur lines, NO modern business suit, NO necktie, "
+            f"NO white borders, NO watermarks anywhere on screen. "
+            f"Audio: clear Mandarin Chinese dialogue matching <Audio 1> voice timbre and pacing, quiet wooden palace room tone, zero background music."
+        )
+    elif is_speaking:
         prompt = (
             f"Exact live-action video edit of <Video 1>: preserve the exact camera framing, camera angle, camera movement, "
             f"warm Qing Dynasty Qianqing Palace interior lighting, wooden lattice background, Qing Dynasty imperial robes, "
@@ -337,7 +335,11 @@ def prep_clips_and_csv(project_dir: Path, repo_root: Path, force_reprep: bool = 
                     "-ar", "32000", "-ac", "1", "-acodec", "pcm_s16le",
                     str(a_path),
                 ])
-            workflow = "minimax_h3_ref2va_video_audio_api.json"
+            workflow = (
+                "minimax_h3_ref2va_audio_only_api.json"
+                if role_key == "trump_relay"
+                else "minimax_h3_ref2va_video_audio_api.json"
+            )
 
         prompt, neg = build_prompt(role_key, is_speaking, hint)
         c = CHAR_ASSETS[role_key]
@@ -349,7 +351,7 @@ def prep_clips_and_csv(project_dir: Path, repo_root: Path, force_reprep: bool = 
             "image": c["img1"],
             "image_2": c["img2"],
             "image_3": "",
-            "video": v_rel,
+            "video": "" if role_key == "trump_relay" else v_rel,
             "audio": a_rel,
             "width": WIDTH,
             "height": HEIGHT,
