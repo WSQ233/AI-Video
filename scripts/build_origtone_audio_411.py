@@ -21,6 +21,8 @@ import inspect
 import json
 import math
 import os
+os.environ.setdefault("USE_TF", "0")
+os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
 import shutil
 import subprocess
 import sys
@@ -530,13 +532,19 @@ def ensure_deps(seed_vc_dir: Path, indextts_dir: Path) -> None:
         ("sentencepiece", "sentencepiece"),
         ("safetensors", "safetensors"),
         ("accelerate", "accelerate"),
-        ("descript-audiotools", "audiotools"),
         ("modelscope", "modelscope"),
     ]:
         try:
             __import__(mod)
         except Exception:
             run_cmd([sys.executable, "-m", "pip", "install", "-q", pkg], check=False)
+
+    try:
+        pb_ver = importlib.metadata.version("protobuf")
+    except Exception:
+        pb_ver = ""
+    if pb_ver.startswith("3.") or pb_ver.startswith("4."):
+        run_cmd([sys.executable, "-m", "pip", "install", "-q", "protobuf>=5.29.1,<7"], check=False)
 
 
 def ensure_voice_refs(project_dir: Path, plan_path: Path, work_dir: Path) -> dict[str, Path]:
