@@ -9,14 +9,19 @@
 
 ---
 
-## 2. 硬件资源与算力红线（不可违背）
+## 2. 质量第一、最高配置优先与算力红线（最高优先级，不可违背）
+- **质量第一、最高配置优先总原则**：
+  1. **一切以成片质量为最高准则**：任何视频生成、原片编辑、分镜渲染与后期决策均以**最终画质、人物一致性与音画质量为唯一最高优先级**，严禁为了提速、省计算单元（CU）或迁就低端硬件而私自降低分辨率、权重精度、采样步数或参考图清晰度。
+  2. **硬件选型优先最高配置**：Colab 渲染运行时必须优先挑选当前账号可用的最高端 GPU（**`H100` > `G4 96GB` > `A100 80GB` > `A100 40GB`**）；严禁私自降级到低端卡（如 `T4`），严禁为了兼容低端卡（如 `L4`）而下调全片分辨率或模型精度。
+  3. **默认满血渲染规格**：正式出片与质量验收默认必须拉满 **33.1B 未剪枝无损 BF16 主模型** + **关闭 Turbo 蒸馏 LoRA（官方原生 `steps >= 20` 满步数精渲）** + **官方原生 `1344×768`（或更高 32 倍数分辨率）** + **`ref_image_size = "max"`**；严禁私自砍半至 `960×544` 或默认挂 8 步 Turbo LoRA 出终稿。
+  4. **音画同源铁律**：凡修改或重配人物台词音频的分镜，必须将定稿音频重新输入 MiniMax H3 驱动原生口型与微表情，严禁复用旧音频渲染的画面硬贴新音轨或强行 `atempo` 凑口型。
 - **云端存储**：Google AI Pro **5TB Google Drive**（根目录 `/MyDrive/AI_Video/`）。
-- **核心算力**：Google Colab **A100 80GB** 计算单元 + **免费 CPU** 运行时。
-- **零浪费 CU 原则**：
+- **核心算力**：Google Colab **最高可用高端 GPU（优先 H100 / G4 96GB / A100 80GB / A100 40GB）** 计算单元 + **免费 CPU** 运行时。
+- **零浪费 CU 原则（在保证最高质量前提下杜绝空转）**：
   1. **下载/同步模型、初始化云盘目录**：必须使用 **免费 CPU（0 CU）** 运行 `notebooks/00_sync_models_to_drive.ipynb`，禁止为下载模型开启 GPU。
-  2. **批量出片自动止损**：`notebooks/02_h100_batch_runner.ipynb` 默认开启 `AUTO_DISCONNECT = True`，任务完成并 `sync` 落盘后自动调用 `runtime.unassign()` 释放 A100。
-- **A100 显存、系统内存与本地盘红线**：
-  1. ComfyUI（`v0.46.0+` 默认启用 `NORMAL_VRAM` 与 `comfy-aimdo DynamicVRAM`）启动必须使用 **`--bf16-vae --cache-none`**（严禁传入已废弃的 `--normalvram`，更严禁使用 `--highvram`；`--cache-none` 可确保 25.3GB `Qwen3-VL` 完成文本编码后立即从系统内存释放，避免与 61.7GB 33.1B BF16 主模型叠加撑爆 83.5GB 系统内存）。
+  2. **批量出片自动止损**：`notebooks/02_h100_batch_runner.ipynb` 默认开启 `AUTO_DISCONNECT = True`，任务完成并 `sync` 落盘后自动调用 `runtime.unassign()` 释放 GPU；若 Colab 自动回退至低端卡（如 `T4`）必须立即断开，绝不空耗 CU。
+- **高端 GPU 显存、系统内存与本地盘红线**：
+  1. ComfyUI（`v0.46.0+` 默认启用 `NORMAL_VRAM` 与 `comfy-aimdo DynamicVRAM`）启动必须使用 **`--bf16-vae --cache-none`**（严禁传入已废弃的 `--normalvram`，更严禁使用 `--highvram`；`--cache-none` 可确保 25.3GB `Qwen3-VL` 完成文本编码后立即从系统内存释放，避免与 61.7GB 33.1B BF16 主模型叠加撑爆 83.5GB 系统内存，从而让 **A100-40GB / A100-80GB / G4-96GB / H100 均可稳定满血运行 61.7GB BF16**）。
   2. Colab 本地临时盘仅 ~235GB（且 DriveFS 读取时会在本地 `/` 产生数十 GB 缓存）：**每次启动只预热当前任务需要的 1 个主模型包（~95GB）到本地 NVMe SSD**，严禁同时把 `FL2VA BF16` 与 `Ref2VA BF16` 两套 61.7GB 主权重一起拷进 `/content`；其余权重通过 `extra_model_paths.yaml` 从 5TB Drive 兜底发现。
 
 ---
@@ -24,14 +29,14 @@
 ## 3. 模型选型规范
 - **强制默认视频模型红线（最高优先级，不可违背）**：
   - **所有视频生成与原片视频编辑任务（包括文生视频、图生视频、原片视频人物/人脸替换、角色换装、声音与口型同步）均必须强制使用默认视频模型**。
-  - **本项目唯一默认视频模型为：MiniMax H3（`Comfy-Org/MiniMax-H3` · 33.1B 全参数未剪枝版）**。
+  - **本项目唯一默认视频模型为：MiniMax H3（`Comfy-Org/MiniMax-H3` · 33.1B 全参数未剪枝无损 BF16 版）**。
   - **严禁私自切换替代方案**：未经用户明确要求，严禁将视频生成或原片人物替换任务降级/私自切换为 2D 换脸工具（如 InsightFace / `inswapper`）、第三方非默认视频模型或其他独立口型拼接方案替代 MiniMax H3。
-- **唯一主力引擎**：**MiniMax H3（`Comfy-Org/MiniMax-H3` · 33.1B 全参数未剪枝无损版）**
-  - 主模型：`minimax_h3_fl2va_bf16.safetensors`（61.7GB）、`minimax_h3_ref2va_bf16.safetensors`（61.7GB）
-  - 文本/多模态编码器：`qwen3vl_32b_minimax_h3_int8_convrot.safetensors`（27.1GB）
-  - 音视频双 VAE：`minimax_h3_video_vae_fp16.safetensors` + `minimax_h3_audio_vae_fp32.safetensors`
-  - 加速 LoRA：`lightx2v/Minimax-h3-Turbo`（日常快速验证用 4–8 步，终稿精渲可关闭走满步数）
-  - 长片高显存余量备选：仅允许使用 **33.1B 未剪枝 `int8_convrot`**（~31.7GB）。
+- **唯一主力引擎与最高配置选型**：**MiniMax H3（`Comfy-Org/MiniMax-H3` · 33.1B 全参数未剪枝无损 BF16）**
+  - 主模型（强制首选）：`minimax_h3_fl2va_bf16.safetensors`（61.7GB）、`minimax_h3_ref2va_bf16.safetensors`（61.7GB）——**只要 GPU 显存 ≥ 38GB（A100-40GB / A100-80GB / G4-96GB / H100）必须强制锁定 BF16，禁止脚本自动降级为 INT8**。
+  - 文本/多模态编码器：优先 `qwen3vl_32b_minimax_h3_bf16.safetensors`（48.0GB，80GB/96GB 卡满血可选）或 `qwen3vl_32b_minimax_h3_int8_convrot.safetensors`（25.3GB，确保 83.5GB RAM 下与 61.7GB BF16 零 OOM 配合）。
+  - 音视频双 VAE：`minimax_h3_video_vae_fp16.safetensors` + `minimax_h3_audio_vae_fp32.safetensors`。
+  - 采样模式：默认**关闭加速 LoRA**，使用原生满血无 LoRA 精渲（`steps >= 20`，`res_multistep`，`ref_image_size = "max"`，`1344×768`）；`lightx2v/Minimax-h3-Turbo`（4–8 步）**仅限用户明确要求极速草稿预览时使用，严禁用于终稿或质量验收交付**。
+  - 降级备选限制：仅当 GPU 显存物理上不足 38GB **且经用户明确同意** 时，才允许临时使用 **33.1B 未剪枝 `int8_convrot`**（~31.7GB）。
 - **明确禁止项**：
   - **禁止默认引入或回退至 Wan 2.2**（除非用户明确提出）。
   - **禁止默认选用 20B 剪枝版（`pruned`）或低比特消费级 GGUF**；`configs/models_manifest.json` 与 `scripts/sync_models_to_drive.py` 中必须保留 `exclude_keywords: ["pruned"]` 防止路径自动匹配误下剪枝权重。
