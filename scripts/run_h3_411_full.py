@@ -289,12 +289,13 @@ def prep_clips_and_csv(
     repo_root: Path,
     force_reprep: bool = False,
     only_tasks: list[str] | None = None,
+    audio_source: str = "dubbed",
 ) -> Path:
     raw_video = project_dir / "videos" / "raw_court_ep12.mp4"
     vocals_411 = project_dir / "outputs" / "audio_411" / "vocals_origtone_411.wav"
     if not raw_video.is_file():
         raise FileNotFoundError(f"找不到原片: {raw_video}")
-    if not vocals_411.is_file():
+    if audio_source == "dubbed" and not vocals_411.is_file():
         raise FileNotFoundError(f"请先运行 build_origtone_audio_411.py 生成全片原语气干声: {vocals_411}")
 
     ensure_qing_anchors(project_dir)
@@ -306,7 +307,8 @@ def prep_clips_and_csv(
         shutil.copy2(wf, wf_dst / wf.name)
 
     clips_dir = project_dir / "videos" / "clips_411_768p"
-    audio_dir = project_dir / "audio" / "clips_411"
+    audio_sub = "clips_411_orig" if audio_source == "original" else "clips_411"
+    audio_dir = project_dir / "audio" / audio_sub
     clips_dir.mkdir(parents=True, exist_ok=True)
     audio_dir.mkdir(parents=True, exist_ok=True)
 
@@ -319,7 +321,8 @@ def prep_clips_and_csv(
     )
 
     only_set = set(only_tasks) if only_tasks else None
-    csv_path = project_dir / "tasks_h3_411_max_768p.csv"
+    csv_name = "tasks_h3_411_orig_768p.csv" if audio_source == "original" else "tasks_h3_411_max_768p.csv"
+    csv_path = project_dir / csv_name
     rows: list[dict[str, Any]] = []
     for idx, (tid, s_sec, keep_dur, frames, role_key, is_speaking, hint) in enumerate(SEGMENTS_411, start=1):
         clip_dur = max(keep_dur, frames / FPS) + 0.15
@@ -338,13 +341,14 @@ def prep_clips_and_csv(
         a_rel = ""
         workflow = "minimax_h3_ref2va_video_multi_api.json"
         if is_speaking:
-            a_rel = f"audio/clips_411/{tid}.wav"
+            a_rel = f"audio/{audio_sub}/{tid}.wav"
             a_path = project_dir / a_rel
-            if need_prep and (not a_path.is_file() or a_path.stat().st_size < 4000):
+            audio_src_path = raw_video if audio_source == "original" else vocals_411
+            if need_prep and (force_reprep or not a_path.is_file() or a_path.stat().st_size < 4000):
                 run_cmd([
                     "ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",
-                    "-ss", f"{s_sec:.2f}", "-t", f"{clip_dur:.2f}", "-i", str(vocals_411),
-                    "-ar", "32000", "-ac", "1", "-acodec", "pcm_s16le",
+                    "-ss", f"{s_sec:.2f}", "-i", str(audio_src_path), "-t", f"{clip_dur:.2f}",
+                    "-vn", "-ar", "32000", "-ac", "1", "-acodec", "pcm_s16le",
                     str(a_path),
                 ])
             workflow = (
@@ -495,10 +499,19 @@ def assemble_full_411(project_dir: Path, batch_name: str, work_dir: Path) -> Pat
     return final_mp4
 
 
-def export_review_clips(project_dir: Path, batch_name: str, task_ids: list[str] | None = None) -> list[Path]:
-    """将指定或本批已生成的独立分镜配好精确原片语气 Seed-VC 音轨，导出到 outputs/review_shots_v2/ 供逐镜审阅（绝不拼接）。"""
+def export_review_clips(
+    project_dir: Path,
+    batch_name: str,
+    task_ids: list[str] | None = None,
+    audio_source: str = "dubbed",
+) -> list[Path]:
+    """将指定或本批已生成的独立分镜配好精确音轨（原片原声或改词母带），导出到 outputs/review_<batch_name>/ 供逐镜审阅（绝不拼接）。"""
     bdir = project_dir / "outputs" / batch_name
-    master_wav = project_dir / "outputs" / "audio_411" / "master_origtone_411.wav"
+    audio_master = (
+        project_dir / "videos" / "raw_court_ep12.mp4"
+        if audio_source == "original"
+        else project_dir / "outputs" / "audio_411" / "master_origtone_411.wav"
+    )
     review_dir = project_dir / "outputs" / f"review_{batch_name}"
     review_dir.mkdir(parents=True, exist_ok=True)
     target_set = set(task_ids) if task_ids else None
@@ -519,7 +532,7 @@ def export_review_clips(project_dir: Path, batch_name: str, task_ids: list[str] 
         run_cmd([
             "ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",
             "-i", str(src_p),
-            "-ss", f"{s_sec:.3f}", "-t", f"{keep_dur:.3f}", "-i", str(master_wav),
+            "-ss", f"{s_sec:.3f}", "-t", f"{keep_dur:.3f}", "-i", str(audio_master),
             "-vf", vf,
             "-map", "0:v:0", "-map", "1:a:0",
             "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-pix_fmt", "yuv420p",
@@ -542,6 +555,7 @@ def main() -> int:
     parser.add_argument("--stage-backend", default="auto")
     parser.add_argument("--range-workers", type=int, default=16)
     parser.add_argument("--only-tasks", default="", help="可选：逗号或空格分隔的任务 ID 子集（支持逐镜确认）")
+    parser.add_argument("--audio-source", choices=["dubbed", "original"], default="dubbed", help="音频来源：original=100%保留原片原声台词(纯人脸替换)，dubbed=改词Seed-VC母带")
     parser.add_argument("--prep-only", action="store_true")
     parser.add_argument("--force-reprep", action="store_true")
     parser.add_argument("--assemble-only", action="store_true")
@@ -561,7 +575,13 @@ def main() -> int:
 
     only_list = [t.strip() for t in args.only_tasks.replace(",", " ").split() if t.strip()]
 
-    csv_path = prep_clips_and_csv(project_dir, repo_root, force_reprep=args.force_reprep, only_tasks=only_list or None)
+    csv_path = prep_clips_and_csv(
+        project_dir,
+        repo_root,
+        force_reprep=args.force_reprep,
+        only_tasks=only_list or None,
+        audio_source=args.audio_source,
+    )
     if args.prep_only:
         return 0
 
@@ -638,8 +658,8 @@ def main() -> int:
     if runner_rc != 0:
         raise RuntimeError(f"MiniMax H3 批处理存在未完成任务 (exit={runner_rc})，已完成部分已落盘 manifest.jsonl，可直接断点续跑！")
 
-    # 每完成一批/单镜，立即自动导出带原片语气 Seed-VC 音轨的独立审阅切片（绝不自动拼接）
-    export_review_clips(project_dir, args.batch_name, only_list or None)
+    # 每完成一批/单镜，立即自动导出带对应精确音轨的独立审阅切片（绝不自动拼接）
+    export_review_clips(project_dir, args.batch_name, only_list or None, audio_source=args.audio_source)
 
     if args.allow_auto_assemble and not only_list:
         assemble_full_411(project_dir, args.batch_name, work_dir)
