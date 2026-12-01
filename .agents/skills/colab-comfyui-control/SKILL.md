@@ -97,18 +97,19 @@ description: >-
 > 以下区块由 `.agents/hooks/sync_colab_comfyui_skill.py` 根据仓库内 `configs/`、`scripts/`、`notebooks/` 与 `workflows/shared/` 实时生成并校验。修改任何流程脚本、配置、Notebook 或工作流模板时，项目级 Hook 会自动同步更新本区块。
 
 <!-- pipeline-baseline:begin -->
-<!-- pipeline-baseline:state b29023039e5ab3c267d08c8de526461990c4fd36d2acddfda58223cb1fcd27f8 -->
+<!-- pipeline-baseline:state 3f373f1fb3be9c31ebcd411966ba826e44c720837c15e29bd2c4bdc5027111e2 -->
 
 ### 6.1 运行时配置与 GPU 档位 (`configs/runtime_profile.json`)
 
 - **云盘根目录**：`/content/drive/MyDrive/AI_Video` | **共享目录**：`shared` | **默认项目**：`01_rainy_signal` | **ComfyUI 目录**：`/content/ComfyUI`
-- **默认模型包**：`minimax_h3_fl2va_bf16`, `minimax_h3_turbo_lora` （加载模式：`copy_to_local`，并发线程：`4`）
+- **默认模型包**：`minimax_h3_fl2va_bf16` （加载模式：`copy_to_local`，并发线程：`4`）
 
 | GPU 档位 | ComfyUI 启动参数 (`comfyui_args`) | 推荐模型包 |
 | :--- | :--- | :--- |
-| `A100_80GB` | `--bf16-vae --cache-none --listen 127.0.0.1 --port 8188` | `minimax_h3_fl2va_bf16`, `minimax_h3_ref2va_bf16`, `minimax_h3_turbo_lora`, `minimax_h3_fl2va_int8_full` |
-| `H100` | `--bf16-vae --cache-none --listen 127.0.0.1 --port 8188` | `minimax_h3_fl2va_bf16`, `minimax_h3_ref2va_bf16`, `minimax_h3_turbo_lora` |
-| `A100_40GB` | `--bf16-vae --cache-none --listen 127.0.0.1 --port 8188` | `minimax_h3_fl2va_int8_full`, `minimax_h3_turbo_lora` |
+| `H100` | `--bf16-vae --cache-none --listen 127.0.0.1 --port 8188` | `minimax_h3_fl2va_bf16`, `minimax_h3_ref2va_bf16` |
+| `G4_96GB` | `--bf16-vae --cache-none --listen 127.0.0.1 --port 8188` | `minimax_h3_fl2va_bf16`, `minimax_h3_ref2va_bf16` |
+| `A100_80GB` | `--bf16-vae --cache-none --listen 127.0.0.1 --port 8188` | `minimax_h3_fl2va_bf16`, `minimax_h3_ref2va_bf16` |
+| `A100_40GB` | `--bf16-vae --cache-none --listen 127.0.0.1 --port 8188` | `minimax_h3_fl2va_bf16`, `minimax_h3_ref2va_bf16` |
 | `L4` | `--cache-none --listen 127.0.0.1 --port 8188` | `minimax_h3_fl2va_int8_full` |
 | `DEFAULT` | `--cache-none --listen 127.0.0.1 --port 8188` | `minimax_h3_fl2va_int8_full` |
 
@@ -118,7 +119,7 @@ description: >-
 | :--- | :--- | :--- |
 | `minimax_h3_fl2va_bf16` | 是 | `diffusion_models/minimax_h3_fl2va_bf16.safetensors` (? GB)<br/>`text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors` (? GB)<br/>`vae/minimax_h3_video_vae_fp16.safetensors` (? GB)<br/>`vae/minimax_h3_audio_vae_fp32.safetensors` (? GB) |
 | `minimax_h3_ref2va_bf16` | 否 | `diffusion_models/minimax_h3_ref2va_bf16.safetensors` (? GB)<br/>`text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors` (? GB)<br/>`vae/minimax_h3_video_vae_fp16.safetensors` (? GB)<br/>`vae/minimax_h3_audio_vae_fp32.safetensors` (? GB) |
-| `minimax_h3_turbo_lora` | 是 | `loras/minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors` (? GB)<br/>`loras/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors` (? GB) |
+| `minimax_h3_turbo_lora` | 否 | `loras/minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors` (? GB)<br/>`loras/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors` (? GB) |
 | `minimax_h3_fl2va_int8_full` | 否 | `diffusion_models/minimax_h3_fl2va_int8_convrot.safetensors` (? GB)<br/>`text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors` (? GB)<br/>`vae/minimax_h3_video_vae_fp16.safetensors` (? GB)<br/>`vae/minimax_h3_audio_vae_fp32.safetensors` (? GB) |
 | `minimax_h3_ref2va_int8_full` | 否 | `diffusion_models/minimax_h3_ref2va_int8_convrot.safetensors` (? GB)<br/>`text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors` (? GB)<br/>`vae/minimax_h3_video_vae_fp16.safetensors` (? GB)<br/>`vae/minimax_h3_audio_vae_fp32.safetensors` (? GB) |
 | `qwen3vl_bf16_optional` | 否 | `text_encoders/qwen3vl_32b_minimax_h3_bf16.safetensors` (? GB) |
@@ -166,16 +167,16 @@ description: >-
 
 | 工作流文件 | 类型与规模 | 动态替换占位符 |
 | :--- | :--- | :--- |
-| `workflows/shared/minimax_h3_fl2v_bridge_api.json` | API 工作流 (17 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE_2__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
-| `workflows/shared/minimax_h3_fl2va_api.json` | API 工作流 (15 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
-| `workflows/shared/minimax_h3_i2v_api.json` | API 工作流 (16 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
-| `workflows/shared/minimax_h3_ref2va_api.json` | API 工作流 (16 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
-| `workflows/shared/minimax_h3_ref2va_audio_only_api.json` | API 工作流 (18 节点) | `__AUDIO__`, `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE_2__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
-| `workflows/shared/minimax_h3_ref2va_multi3_api.json` | API 工作流 (18 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE_2__`, `__IMAGE_3__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
-| `workflows/shared/minimax_h3_ref2va_multi_api.json` | API 工作流 (17 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE_2__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
-| `workflows/shared/minimax_h3_ref2va_video_api.json` | API 工作流 (17 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__VIDEO__`, `__WIDTH__` |
-| `workflows/shared/minimax_h3_ref2va_video_audio_api.json` | API 工作流 (19 节点) | `__AUDIO__`, `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE_2__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__VIDEO__`, `__WIDTH__` |
-| `workflows/shared/minimax_h3_ref2va_video_multi_api.json` | API 工作流 (18 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE_2__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__VIDEO__`, `__WIDTH__` |
+| `workflows/shared/minimax_h3_fl2v_bridge_api.json` | API 工作流 (16 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE_2__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
+| `workflows/shared/minimax_h3_fl2va_api.json` | API 工作流 (14 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
+| `workflows/shared/minimax_h3_i2v_api.json` | API 工作流 (15 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
+| `workflows/shared/minimax_h3_ref2va_api.json` | API 工作流 (15 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
+| `workflows/shared/minimax_h3_ref2va_audio_only_api.json` | API 工作流 (17 节点) | `__AUDIO__`, `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE_2__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
+| `workflows/shared/minimax_h3_ref2va_multi3_api.json` | API 工作流 (17 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE_2__`, `__IMAGE_3__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
+| `workflows/shared/minimax_h3_ref2va_multi_api.json` | API 工作流 (16 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE_2__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__WIDTH__` |
+| `workflows/shared/minimax_h3_ref2va_video_api.json` | API 工作流 (16 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__VIDEO__`, `__WIDTH__` |
+| `workflows/shared/minimax_h3_ref2va_video_audio_api.json` | API 工作流 (18 节点) | `__AUDIO__`, `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE_2__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__VIDEO__`, `__WIDTH__` |
+| `workflows/shared/minimax_h3_ref2va_video_multi_api.json` | API 工作流 (17 节点) | `__FPS__`, `__FRAMES__`, `__HEIGHT__`, `__IMAGE_2__`, `__IMAGE__`, `__OUTPUT_PREFIX__`, `__PROMPT__`, `__SEED__`, `__VIDEO__`, `__WIDTH__` |
 | `workflows/shared/video_minimax_h3_i2v.json` | UI 工作流 (9 节点) | 无（静态 UI 模板） |
 | `workflows/shared/video_minimax_h3_r2v.json` | UI 工作流 (29 节点) | 无（静态 UI 模板） |
 | `workflows/shared/video_minimax_h3_t2v.json` | UI 工作流 (6 节点) | 无（静态 UI 模板） |

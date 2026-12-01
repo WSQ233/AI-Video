@@ -29,8 +29,8 @@ from typing import Any
 
 
 FPS = 24
-WIDTH = 960
-HEIGHT = 544
+WIDTH = 1344
+HEIGHT = 768
 
 
 # 角色清宫定妆视觉锚点字典（严格裁切 y=0..460 人物胸口以上 460x460 纯净清宫定妆照，零底部残影、零整帧串机位、零西装领带）
@@ -126,10 +126,15 @@ CHAR_ASSETS: dict[str, dict[str, str]] = {
 
 
 # =============================================================================
-# 17.60s – 250.97s 精确 51 段分镜清单（严格按本地切镜审计结果拆分，零跨切镜、每段 <=124 帧）
+# 0.00s – 250.97s 全片精确 56 段满血 1344x768 分镜清单（含开场 4 镜，零跨切镜、每段 <=124 帧）
 # 元组格式: (task_id, start_sec, keep_dur_sec, h3_frames, role_key, is_speaking, speech_hint)
 # =============================================================================
 SEGMENTS_411: list[tuple[str, float, float, int, str, bool, str]] = [
+    # S01-S06 (0.00-17.60s): 开场 4 镜（全部以 1344x768 满血 BF16 20步 + 定稿原片语气音轨同源重制）
+    ("h3_411_00a_trump_open", 0.00, 3.75, 90, "trump", True, "为什么没有黄仁勋的荐章？"),
+    ("h3_411_00b_vance_open", 3.90, 1.85, 56, "jd_vance", False, ""),
+    ("h3_411_00c_rubio_open1", 6.10, 4.46, 107, "marco_rubio", True, "总统这话奴才不明白，因为废黄仁勋，"),
+    ("h3_411_00d_rubio_open2", 10.56, 4.46, 107, "marco_rubio", True, "所以才推荐新CEO，怎么还会有推举黄仁勋的荐章？"),
     # S07 (17.60-33.40s): 康熙走过众阿哥队列并转身质问
     ("h3_411_01_trump_s07a", 17.60, 5.17, 124, "trump", True, "朕现在不是问你"),
     ("h3_411_02_trump_s07b", 22.77, 5.17, 124, "trump_relay", True, "应不应该推举黄仁勋，而是问你"),
@@ -233,28 +238,28 @@ def build_prompt(role_key: str, is_speaking: bool, speech_hint: str) -> tuple[st
         )
     elif is_speaking:
         prompt = (
-            f"Exact live-action video edit of <Video 1>: preserve the exact camera framing, camera angle, camera movement, "
+            f"Exact live-action 35mm cinema video edit of <Video 1>: preserve the exact camera framing, camera angle, camera movement, "
             f"warm Qing Dynasty Qianqing Palace interior lighting, wooden lattice background, Qing Dynasty imperial robes, "
-            f"embroidered badges, wooden court beads, red-tasseled Qing hats, and body posture from <Video 1>. "
-            f"Replace ONLY the face and head identity with {c['desc']}. Preserve exact head movements and natural lip-sync "
-            f"speaking in Mandarin Chinese synchronized cleanly to <Audio 1>. Pure clean 35mm cinema picture with completely "
-            f"clean bottom frame, strictly NO subtitles, NO captions, NO Chinese characters, NO English text, NO vertical "
-            f"blur lines, NO modern business suit, NO necktie, NO white borders, NO watermarks anywhere on screen. "
+            f"embroidered badges, wooden court beads, black velvet red-tasseled Qing official/imperial hat firmly worn on head, and body posture from <Video 1>. "
+            f"Replace ONLY the face and head identity with {c['desc']}, keeping the exact Qing Dynasty hat firmly worn on his head at all times (strictly NO bare head or modern uncovered hair). "
+            f"Preserve exact head movements and crisp natural lip-sync speaking in Mandarin Chinese synchronized cleanly to <Audio 1>. "
+            f"Ultra-sharp photorealistic 35mm film grain, natural skin pores, completely clean bottom frame, strictly NO subtitles, NO captions, "
+            f"NO Chinese characters, NO English text, NO vertical blur lines, NO modern business suit, NO necktie, NO white borders, NO watermarks anywhere on screen. "
             f"Audio: clear Mandarin Chinese dialogue matching <Audio 1> voice timbre and pacing, quiet wooden palace room tone, zero background music."
         )
     else:
         prompt = (
-            f"Exact live-action video edit of <Video 1>: preserve the exact camera framing, camera angle, camera movement, "
+            f"Exact live-action 35mm cinema video edit of <Video 1>: preserve the exact camera framing, camera angle, camera movement, "
             f"warm Qing Dynasty Qianqing Palace interior lighting, wooden lattice background, Qing Dynasty official court robes, "
-            f"embroidered badges, court beads, red-tasseled Qing hats, and subtle head/eye motion from <Video 1>. "
-            f"Replace ONLY the face and head identity with {c['desc']}. Keep mouths closed in solemn silent listening and "
-            f"reaction, no speaking. Pure clean 35mm cinema picture with completely clean bottom frame, strictly NO subtitles, "
-            f"NO captions, NO Chinese characters, NO English text, NO vertical blur lines, NO modern business suit, NO necktie, "
+            f"embroidered badges, court beads, black velvet red-tasseled Qing official hat firmly worn on head, and subtle head/eye motion from <Video 1>. "
+            f"Replace ONLY the face and head identity with {c['desc']}, keeping the exact Qing Dynasty hat firmly worn on his head at all times (strictly NO bare head or modern uncovered hair). "
+            f"Keep mouths closed in solemn silent listening and reaction, no speaking. Ultra-sharp photorealistic 35mm film grain, natural skin pores, completely clean bottom frame, "
+            f"strictly NO subtitles, NO captions, NO Chinese characters, NO English text, NO vertical blur lines, NO modern business suit, NO necktie, "
             f"NO white borders, NO watermarks anywhere on screen. Audio: quiet tense wooden palace interior room tone, faint rustle of silk robes, zero dialogue."
         )
     neg = (
         f"subtitles, captions, text, Chinese characters, bottom text, vertical lines, vertical blur bars, watermark, logo, "
-        f"white border, pillarbox, frame border, blurry face, distorted eyes, plastic skin, face swap seam, "
+        f"white border, pillarbox, frame border, blurry face, distorted eyes, plastic skin, face swap seam, missing hat, bare head, uncovered modern hair, "
         f"modern business suit, suit jacket, necktie, collared dress shirt, modern clothes, {c['neg_extra']}"
     )
     return prompt, neg
@@ -279,7 +284,12 @@ def ensure_qing_anchors(project_dir: Path, source_batch: str = "h3_411_full_v1")
         print(f"[清宫定妆锚点就绪] {rel_dst} <- {cands[-1].name} @{ts}s ({vf})", flush=True)
 
 
-def prep_clips_and_csv(project_dir: Path, repo_root: Path, force_reprep: bool = False) -> Path:
+def prep_clips_and_csv(
+    project_dir: Path,
+    repo_root: Path,
+    force_reprep: bool = False,
+    only_tasks: list[str] | None = None,
+) -> Path:
     raw_video = project_dir / "videos" / "raw_court_ep12.mp4"
     vocals_411 = project_dir / "outputs" / "audio_411" / "vocals_origtone_411.wav"
     if not raw_video.is_file():
@@ -289,18 +299,18 @@ def prep_clips_and_csv(project_dir: Path, repo_root: Path, force_reprep: bool = 
 
     ensure_qing_anchors(project_dir)
 
-    # 同步工作流 JSON
+    # 同步最新满血 20 步无 LoRA 工作流 JSON
     wf_dst = project_dir / "workflows"
     wf_dst.mkdir(parents=True, exist_ok=True)
     for wf in (repo_root / "workflows" / "shared").glob("*.json"):
         shutil.copy2(wf, wf_dst / wf.name)
 
-    clips_dir = project_dir / "videos" / "clips_411_v2"
+    clips_dir = project_dir / "videos" / "clips_411_768p"
     audio_dir = project_dir / "audio" / "clips_411"
     clips_dir.mkdir(parents=True, exist_ok=True)
     audio_dir.mkdir(parents=True, exist_ok=True)
 
-    # 彻底裁除原片底部 20% 字幕带（保留顶部 80% 完整构图后按 16:9 居中裁切并缩放到 960x544），零 delogo 模糊残影、零原片字幕像素！
+    # 彻底裁除原片底部 20% 字幕带（保留顶部 80% 完整构图后按 16:9 居中裁切并缩放到官方满血 1344x768），零 delogo 模糊残影、零原片字幕像素！
     vf = (
         f"fps={FPS},"
         f"crop=iw:trunc(ih*0.80/2)*2:0:0,"
@@ -308,13 +318,15 @@ def prep_clips_and_csv(project_dir: Path, repo_root: Path, force_reprep: bool = 
         f"scale={WIDTH}:{HEIGHT}:flags=lanczos"
     )
 
-    csv_path = project_dir / "tasks_h3_411_v2.csv"
+    only_set = set(only_tasks) if only_tasks else None
+    csv_path = project_dir / "tasks_h3_411_max_768p.csv"
     rows: list[dict[str, Any]] = []
     for idx, (tid, s_sec, keep_dur, frames, role_key, is_speaking, hint) in enumerate(SEGMENTS_411, start=1):
         clip_dur = max(keep_dur, frames / FPS) + 0.15
-        v_rel = f"videos/clips_411_v2/{tid}.mp4"
+        v_rel = f"videos/clips_411_768p/{tid}.mp4"
         v_path = project_dir / v_rel
-        if force_reprep or not v_path.is_file() or v_path.stat().st_size < 10_000:
+        need_prep = (only_set is None) or (tid in only_set)
+        if need_prep and (force_reprep or not v_path.is_file() or v_path.stat().st_size < 10_000):
             run_cmd([
                 "ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",
                 "-ss", f"{s_sec:.2f}", "-i", str(raw_video), "-t", f"{clip_dur:.2f}",
@@ -328,7 +340,7 @@ def prep_clips_and_csv(project_dir: Path, repo_root: Path, force_reprep: bool = 
         if is_speaking:
             a_rel = f"audio/clips_411/{tid}.wav"
             a_path = project_dir / a_rel
-            if not a_path.is_file() or a_path.stat().st_size < 4000:
+            if need_prep and (not a_path.is_file() or a_path.stat().st_size < 4000):
                 run_cmd([
                     "ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",
                     "-ss", f"{s_sec:.2f}", "-t", f"{clip_dur:.2f}", "-i", str(vocals_411),
@@ -521,10 +533,10 @@ def export_review_clips(project_dir: Path, batch_name: str, task_ids: list[str] 
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="运行 4:11 全片 MiniMax H3 33.1B 未剪枝 Ref2VA 逐镜批处理与审阅导出")
+    parser = argparse.ArgumentParser(description="运行 4:11 全片 MiniMax H3 33.1B 未剪枝 BF16 20步 1344x768 满血 Ref2VA 逐镜批处理与审阅导出")
     parser.add_argument("--repo-root", default="/content/AI-Video")
     parser.add_argument("--project", default="02_yongzheng_ep12_huang")
-    parser.add_argument("--batch-name", default="h3_411_fix_v2")
+    parser.add_argument("--batch-name", default="h3_411_max_768p")
     parser.add_argument("--drive-root", default="/content/drive/MyDrive/AI_Video")
     parser.add_argument("--work-dir", default="/content/work_h3_411")
     parser.add_argument("--stage-backend", default="auto")
@@ -547,27 +559,30 @@ def main() -> int:
         assemble_full_411(project_dir, args.batch_name, work_dir)
         return 0
 
-    csv_path = prep_clips_and_csv(project_dir, repo_root, force_reprep=args.force_reprep)
+    only_list = [t.strip() for t in args.only_tasks.replace(",", " ").split() if t.strip()]
+
+    csv_path = prep_clips_and_csv(project_dir, repo_root, force_reprep=args.force_reprep, only_tasks=only_list or None)
     if args.prep_only:
         return 0
-
-    only_list = [t.strip() for t in args.only_tasks.replace(",", " ").split() if t.strip()]
 
     vram_gb = detect_vram_gb()
     print(f"[硬件探测] 当前 GPU 显存: {vram_gb:.1f} GB", flush=True)
     if args.force_unet.strip():
         override_unet = args.force_unet.strip()
         pack_name = "minimax_h3_ref2va_int8_full" if "int8" in override_unet.lower() else "minimax_h3_ref2va_bf16"
-    elif vram_gb >= 75.0:
+    elif vram_gb >= 38.0:
+        # 严格遵守 AGENTS.md「质量第一、最高配置优先」红线：A100-40GB / A100-80GB / G4-96GB / H100 均强制满血 61.7GB BF16！
         override_unet = "minimax_h3_ref2va_bf16.safetensors"
         pack_name = "minimax_h3_ref2va_bf16"
     else:
-        override_unet = "minimax_h3_ref2va_int8_convrot.safetensors"
-        pack_name = "minimax_h3_ref2va_int8_full"
+        raise RuntimeError(
+            f"当前 GPU 显存仅 {vram_gb:.1f} GB (<38GB)，无法满足 AGENTS.md 最高配置红线（33.1B 无损 BF16 + 20步 + 1344x768）。"
+            f"请优先分配 H100 / G4 96GB / A100 80GB / A100 40GB，严禁私自降级！"
+        )
 
-    print(f"[模型选择] MiniMax H3 33.1B 未剪枝: pack={pack_name} | unet={override_unet}", flush=True)
+    print(f"[满血模型锁定] MiniMax H3 33.1B 未剪枝无损 BF16 (20步无LoRA, 1344x768, ref_image_size=max): pack={pack_name} | unet={override_unet}", flush=True)
 
-    # 1. 部署 ComfyUI 并极速预热必需的 1 套 Ref2VA 主权重 + Turbo LoRA
+    # 1. 部署 ComfyUI 并极速预热 1 套 Ref2VA 无损 BF16 主权重（关闭 Turbo LoRA）
     run_cmd([
         sys.executable, "-u", str(repo_root / "scripts" / "setup_env.py"),
         "--repo-root", str(repo_root),
@@ -575,20 +590,16 @@ def main() -> int:
         "--mode", "copy_to_local",
         "--stage-backend", args.stage_backend,
         "--range-workers", str(args.range_workers),
-        "--packs", pack_name, "minimax_h3_turbo_lora",
+        "--packs", pack_name,
     ])
 
-    # 2. 启动无头 ComfyUI（强制 --bf16-vae --cache-none，显存 <35GB 自动加 --lowvram --disable-pinned-memory --tiled-vae）
+    # 2. 启动无头 ComfyUI（强制 --bf16-vae --cache-none，确保 A100-40GB/80GB/G4-96GB 稳跑 61.7GB BF16）
     launch_info = json.loads(Path("/content/ComfyUI/launch_info.json").read_text(encoding="utf-8"))
     comfy_dir = launch_info["comfyui_dir"]
     comfy_args = [a for a in shlex.split(launch_info["comfyui_args"]) if a != "--normalvram"]
     for flag in ("--bf16-vae", "--cache-none"):
         if flag not in comfy_args:
             comfy_args.append(flag)
-    if vram_gb < 35.0:
-        for flag in ("--lowvram", "--disable-pinned-memory"):
-            if flag not in comfy_args:
-                comfy_args.append(flag)
 
     log_file = project_dir / "logs" / f"comfyui_{args.batch_name}.log"
     log_file.parent.mkdir(parents=True, exist_ok=True)
@@ -610,11 +621,10 @@ def main() -> int:
             "--project-dir", str(project_dir),
             "--batch-name", args.batch_name,
             "--override-unet", override_unet,
+            "--timeout", "3600",
         ]
         if only_list:
             runner_cmd.extend(["--only-tasks", *only_list])
-        if vram_gb < 35.0:
-            runner_cmd.append("--tiled-vae")
         res = subprocess.run(runner_cmd, check=False)
         runner_rc = res.returncode
     finally:

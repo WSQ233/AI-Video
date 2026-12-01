@@ -7,35 +7,40 @@
   "default_project": "01_rainy_signal",
   "comfyui_dir": "/content/ComfyUI",
   "default_packs": [
-    "minimax_h3_fl2va_bf16",
-    "minimax_h3_turbo_lora"
+    "minimax_h3_fl2va_bf16"
   ],
   "model_load_mode": "copy_to_local",
   "copy_workers": 4,
   "gpu_profiles": {
-    "A100_80GB": {
-      "comfyui_args": "--bf16-vae --cache-none --listen 127.0.0.1 --port 8188",
-      "install_sageattention": false,
-      "recommended_packs": ["minimax_h3_fl2va_bf16", "minimax_h3_ref2va_bf16", "minimax_h3_turbo_lora", "minimax_h3_fl2va_int8_full"],
-      "note": "A100 80GB 满血高配：默认 NORMAL_VRAM + --cache-none 让 Qwen3-VL 编码后自动卸载释放，把完整 80GB HBM2e 独享给 61.7GB 的 33.1B 未剪枝 BF16 主模型，零 OOM 满速跑！"
-    },
     "H100": {
       "comfyui_args": "--bf16-vae --cache-none --listen 127.0.0.1 --port 8188",
       "install_sageattention": false,
-      "recommended_packs": ["minimax_h3_fl2va_bf16", "minimax_h3_ref2va_bf16", "minimax_h3_turbo_lora"],
-      "note": "H100 80GB 同等满血高配"
+      "recommended_packs": ["minimax_h3_fl2va_bf16", "minimax_h3_ref2va_bf16"],
+      "note": "H100 80GB 满血最高配：无 Turbo LoRA，原生 20 步 1344x768 33.1B 无损 BF16 精渲"
+    },
+    "G4_96GB": {
+      "comfyui_args": "--bf16-vae --cache-none --listen 127.0.0.1 --port 8188",
+      "install_sageattention": false,
+      "recommended_packs": ["minimax_h3_fl2va_bf16", "minimax_h3_ref2va_bf16"],
+      "note": "G4 96GB (RTX PRO 6000) 满血最高配：完整 96GB 显存独享 61.7GB 33.1B 无损 BF16 主模型，零卸载满速精渲"
+    },
+    "A100_80GB": {
+      "comfyui_args": "--bf16-vae --cache-none --listen 127.0.0.1 --port 8188",
+      "install_sageattention": false,
+      "recommended_packs": ["minimax_h3_fl2va_bf16", "minimax_h3_ref2va_bf16"],
+      "note": "A100 80GB 满血高配：默认 NORMAL_VRAM + --cache-none 让 Qwen3-VL 编码后自动卸载释放，把完整 80GB HBM2e 独享给 61.7GB 的 33.1B 未剪枝 BF16 主模型，零 OOM 满速跑！"
     },
     "A100_40GB": {
       "comfyui_args": "--bf16-vae --cache-none --listen 127.0.0.1 --port 8188",
       "install_sageattention": false,
-      "recommended_packs": ["minimax_h3_fl2va_int8_full", "minimax_h3_turbo_lora"],
-      "note": "A100 40GB 配置：默认 NORMAL_VRAM + --cache-none 使 Qwen3-VL (25.3GB) 编码后立即从系统内存释放，避免与 61.7GB BF16 主模型叠加触发 83.5GB RAM OOM"
+      "recommended_packs": ["minimax_h3_fl2va_bf16", "minimax_h3_ref2va_bf16"],
+      "note": "A100 40GB 满血 BF16 配置：默认 NORMAL_VRAM + --cache-none 使 Qwen3-VL (25.3GB) 编码后立即从系统内存释放，配合 DynamicVRAM 稳定满血运行 61.7GB BF16 主模型，严禁自动降级 INT8"
     },
     "L4": {
       "comfyui_args": "--cache-none --listen 127.0.0.1 --port 8188",
       "install_sageattention": false,
       "recommended_packs": ["minimax_h3_fl2va_int8_full"],
-      "note": "L4 兼容配置"
+      "note": "L4 23GB 仅在用户明确允许降级时使用（默认禁止自动降级）"
     },
     "DEFAULT": {
       "comfyui_args": "--cache-none --listen 127.0.0.1 --port 8188",

@@ -44,7 +44,7 @@ def run_cmd(cmd: list[str], cwd: Path | None = None, check: bool = True) -> subp
 
 
 def detect_gpu_tier() -> tuple[str, str]:
-    """检测当前 GPU 型号与精确显存，自动区分 A100_40GB / A100_80GB / H100 / L4。"""
+    """检测当前 GPU 型号与精确显存，自动区分 H100 / G4_96GB / A100_80GB / A100_40GB / L4。"""
     try:
         out = subprocess.check_output(
             ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
@@ -62,6 +62,8 @@ def detect_gpu_tier() -> tuple[str, str]:
     upper = name.upper()
     if "H100" in upper:
         return "H100", display
+    if "PRO 6000" in upper or "RTX 6000" in upper or "G4" in upper or vram_mb >= 85000:
+        return "G4_96GB", display
     if "A100" in upper:
         return ("A100_80GB" if vram_mb >= 65000 else "A100_40GB"), display
     if "L4" in upper:
